@@ -101,8 +101,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       {/* Top Main Navbar */}
       <header className="sticky top-0 z-40 bg-[#0b1222]/95 backdrop-blur-xl border-b border-slate-800/80 shadow-lg shadow-black/20">
-        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 gap-2 sm:gap-4">
+        <div className="mx-auto w-full min-w-0 px-3 sm:px-6 lg:px-8">
+          <div className="flex h-16 min-w-0 items-center justify-between gap-2 sm:gap-3">
             {/* Brand Logo & Status */}
             <div
               className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer shrink-0 group"
@@ -132,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden xl:flex items-center p-1 bg-slate-900/90 rounded-2xl border border-slate-800/80 shadow-inner">
+            <nav className="no-scrollbar hidden min-w-0 items-center overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/90 p-1 shadow-inner xl:flex">
               {navTabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 const IconComponent = tab.icon;
@@ -140,7 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 flex items-center space-x-2 whitespace-nowrap cursor-pointer ${
+                    className={`relative flex cursor-pointer items-center space-x-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-medium transition-all duration-200 ${
                       isActive
                         ? 'bg-slate-800 text-white shadow-sm border border-slate-700 font-semibold'
                         : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
@@ -176,7 +176,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             {/* Medium Screens Navigation (lg to xl) */}
-            <nav className="hidden lg:flex xl:hidden items-center p-1 bg-slate-900/90 rounded-2xl border border-slate-800/80">
+            <nav className="no-scrollbar hidden min-w-0 items-center overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/90 p-1 lg:flex xl:hidden">
               {navTabs.slice(0, 5).map((tab) => {
                 const isActive = activeTab === tab.id;
                 const IconComponent = tab.icon;
@@ -207,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             {/* Right Action Bar: Chain Selector + Connect Wallet Button */}
-            <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               {/* Chain Selector */}
               <div className="relative" ref={chainRef}>
                 <button
@@ -277,7 +277,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="py-2 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-300 hover:brightness-105 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center space-x-1.5 sm:space-x-2 transition-all shadow-md shadow-emerald-950/40 shrink-0 whitespace-nowrap cursor-pointer"
                 >
                   <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-950 shrink-0" />
-                  <span className="tracking-tight">Connect Wallet</span>
+                  <span className="tracking-tight sm:hidden">Connect</span>
+                  <span className="hidden tracking-tight sm:inline">Connect Wallet</span>
                 </button>
               ) : (
                 <div className="relative shrink-0" ref={walletRef}>

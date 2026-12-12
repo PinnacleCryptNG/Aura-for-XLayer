@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Navbar } from './components/Navbar';
 import { DashboardOverview } from './components/DashboardOverview';
 import { TransactionReviewModal } from './components/TransactionReviewModal';
@@ -8,6 +8,14 @@ import { AlertsView } from './components/AlertsView';
 import { DAppSandbox } from './components/DAppSandbox';
 import { AgentSentinelView } from './components/AgentSentinelView';
 import { ConnectWalletModal } from './components/ConnectWalletModal';
+import { AskAomiLauncher, queueAomiPrompt } from './components/AskAomiPanel';
+
+const AskAomiDrawer = lazy(() =>
+  import('./components/AskAomiDrawer').then((module) => ({
+    default: module.AskAomiDrawer,
+  }))
+);
+import type { AomiStarterPrompt } from './lib/aomi';
 import {
   SUPPORTED_CHAINS,
   INITIAL_APPROVALS,
@@ -52,6 +60,10 @@ export default function App() {
   const [balanceFormatted, setBalanceFormatted] = useState<string>('0.0000');
   const [balanceSymbol, setBalanceSymbol] = useState<string>('OKB');
   const [isConnectModalOpen, setIsConnectModalOpen] = useState<boolean>(false);
+  const [isAomiOpen, setIsAomiOpen] = useState(false);
+  const [queuedAomiPrompt, setQueuedAomiPrompt] = useState<ReturnType<
+    typeof queueAomiPrompt
+  > | null>(null);
 
   // Security Portfolio Metrics - Starts at 0 until a real wallet or demo is connected/scanned
   const [healthScore, setHealthScore] = useState<number>(0);
@@ -472,6 +484,13 @@ export default function App() {
     }
   };
 
+  const openAomi = () => setIsAomiOpen(true);
+
+  const askAomi = (prompt: AomiStarterPrompt) => {
+    setQueuedAomiPrompt(queueAomiPrompt(prompt));
+    setIsAomiOpen(true);
+  };
+
   const highRiskApprovalsCount = approvals.filter(
     (a) => a.riskLevel === 'HIGH' || a.riskLevel === 'CRITICAL'
   ).length;
@@ -547,6 +566,8 @@ export default function App() {
             onNavigateToTab={setActiveTab}
             isConnected={isConnected}
             onOpenConnectModal={() => setIsConnectModalOpen(true)}
+            onOpenAomi={openAomi}
+            onAskAomi={askAomi}
           />
         )}
 
@@ -657,6 +678,20 @@ export default function App() {
           />
         )}
       </main>
+
+      {!isAomiOpen && activeTab !== 'overview' && (
+        <AskAomiLauncher onOpen={openAomi} />
+      )}
+      {(isAomiOpen || queuedAomiPrompt) && (
+        <Suspense fallback={null}>
+          <AskAomiDrawer
+            open={isAomiOpen}
+            queued={queuedAomiPrompt}
+            onClose={() => setIsAomiOpen(false)}
+            onSelect={askAomi}
+          />
+        </Suspense>
+      )}
 
       {/* Connect Wallet Modal */}
       <ConnectWalletModal
