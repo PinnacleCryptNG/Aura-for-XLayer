@@ -15,6 +15,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { ApprovalItem, DecisionRecord } from '../types';
+import type { AomiStarterPrompt } from '../lib/aomi';
+import { AskAomiEntry } from './AskAomiPanel';
 
 interface DashboardOverviewProps {
   portfolioValueUsd: number;
@@ -28,6 +30,8 @@ interface DashboardOverviewProps {
   onNavigateToTab: (tab: string) => void;
   isConnected: boolean;
   onOpenConnectModal: () => void;
+  onOpenAomi: () => void;
+  onAskAomi: (prompt: AomiStarterPrompt) => void;
 }
 
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
@@ -42,6 +46,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onNavigateToTab,
   isConnected,
   onOpenConnectModal,
+  onOpenAomi,
+  onAskAomi,
 }) => {
   const highRiskApprovals = approvals.filter(
     (a) => a.riskLevel === 'HIGH' || a.riskLevel === 'CRITICAL'
@@ -115,6 +121,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               </button>
 
               <button
+                onClick={onOpenAomi}
+                className="py-3 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 font-semibold text-xs sm:text-sm flex items-center space-x-2 transition-colors border border-slate-700 cursor-pointer"
+              >
+                <Bot className="w-4 h-4 text-emerald-300 shrink-0" />
+                <span>Ask Aomi</span>
+              </button>
+
+              <button
                 onClick={() => onNavigateToTab('protect')}
                 className="py-3 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-semibold text-xs sm:text-sm flex items-center space-x-2 transition-all border border-emerald-500/30 cursor-pointer"
               >
@@ -174,6 +188,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
         </div>
       </div>
+
+      <AskAomiEntry onOpen={onOpenAomi} onSelect={onAskAomi} />
 
       {/* Safety Summary Status Ribbon (Secondary Cards with Warm Depth) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
